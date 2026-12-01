@@ -53,7 +53,7 @@ void init_lvgl_tick(void)
 SemaphoreHandle_t lvgl_init_semaphore;
 SemaphoreHandle_t app_init_semaphore;
 
-void TaskLVGL() {
+void TaskLVGL(void *) {
     /*Change the active screen's background color*/
     lv_init();
     lv_port_disp_init();
