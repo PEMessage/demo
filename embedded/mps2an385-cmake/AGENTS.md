@@ -48,8 +48,10 @@ The Makefile also symlinks `compile_commands.json` to the root after a successfu
 
 ## QEMU runtime flags (Makefile `src/<MODULE> run` target)
 
+`QEMU` in the Makefile is `qemu-system-mps2` when that binary exists, otherwise `qemu-system-arm` (both take the same flags).
+
 ```
-qemu-system-arm \
+$(QEMU) \
   -machine mps2-an385 \
   -device mps2-fb \
   -device i2c-echo,address=0x28 \

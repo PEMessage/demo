@@ -9,6 +9,10 @@ MAKEFLAGS += -j1
 OUT := out
 MODULES := $(wildcard src/*)
 
+# Prefer qemu-system-mps2 when it exists (same CLI as qemu-system-arm),
+# fall back to qemu-system-arm otherwise.
+QEMU := $(shell command -v qemu-system-mps2 2>/dev/null || command -v qemu-system-arm 2>/dev/null)
+
 help: 
 	@echo avaiable target: $(MODULES)
 
@@ -73,7 +77,7 @@ $(1): var-$(1)
 # 	call 时候展开时，并不单单展开$1, 而是所有$表达式都展开，
 # 	此时PRIVATE_M的赋值语句还没有被处理，所以PRIVATE_M还是空的
 run-$(1): $(1)
-	qemu-system-arm \
+	$(QEMU) \
 		-machine mps2-an385 \
 		-cpu cortex-m3 \
 		-kernel $$(PRIVATE_BIN) \
@@ -81,7 +85,7 @@ run-$(1): $(1)
 		-nographic -serial stdio
 
 debug-$(1): $(1)
-	qemu-system-arm \
+	$(QEMU) \
 		-machine mps2-an385 \
 		-cpu cortex-m3 \
 		-kernel $$(PRIVATE_BIN) \
@@ -116,7 +120,7 @@ run-$(1):
 	@echo '======================='
 	@echo 'telnet localhost 4445'
 	@echo '======================='
-	qemu-system-arm \
+	$(QEMU) \
 		-machine mps2-an385 \
 		-device mps2-fb \
 		-device i2c-echo,address=0x28 \
@@ -132,7 +136,7 @@ debug-$(1):
 	@echo '======================='
 	@echo 'gdb-multiarch -x "target remote :1234" $(PRIVATE_ELF)'
 	@echo '======================='
-	qemu-system-arm \
+	$(QEMU) \
 		-machine mps2-an385 \
 		-device mps2-fb \
 		-cpu cortex-m3 \
