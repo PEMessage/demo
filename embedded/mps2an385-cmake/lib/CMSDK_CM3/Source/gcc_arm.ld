@@ -165,6 +165,22 @@ SECTIONS
   } > FLASH
   __exidx_end = .;
 
+  /*
+   * Functions tagged with __attribute__((section(".ramfunc"))) are linked
+   * at their run address (VMA) in RAM, but stored in FLASH (LMA). The
+   * .copy.table entry below makes the CMSIS startup code copy them to RAM
+   * before main().
+   */
+  .ramfunc :
+  {
+    . = ALIGN(4);
+    __ramfunc_start__ = .;
+    KEEP(*(.ramfunc))
+    KEEP(*(.ramfunc.*))
+    . = ALIGN(4);
+    __ramfunc_end__ = .;
+  } > RAM AT > FLASH
+
   .copy.table :
   {
     . = ALIGN(4);
@@ -173,6 +189,11 @@ SECTIONS
     LONG (__etext)
     LONG (__data_start__)
     LONG ((__data_end__ - __data_start__) / 4)
+
+    /* .ramfunc is linked in RAM but loaded from FLASH. */
+    LONG (LOADADDR(.ramfunc))
+    LONG (__ramfunc_start__)
+    LONG ((__ramfunc_end__ - __ramfunc_start__) / 4)
 
     /* Add each additional data section here */
 /*
