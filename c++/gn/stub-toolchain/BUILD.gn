@@ -1,0 +1,4 @@
+# Root aggregation target; no action, just forwards deps to the default target.
+group("all") {
+  deps = [ "//app:app" ]
+}

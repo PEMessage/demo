@@ -1,0 +1,15 @@
+# source_set: no .a; its .o files are passed directly to dependents' link edge.
+# public_configs propagates the include path to dependents (greet, app).
+config("math_public") {
+  include_dirs = [ "." ]
+}
+
+source_set("math") {
+  sources = [
+    "math.cc",
+    "math.h",
+  ]
+  public = [ "math.h" ]
+  public_configs = [ ":math_public" ]
+  configs = [ "//build/config:warnings" ]
+}

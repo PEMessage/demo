@@ -1,0 +1,9 @@
+# executable: compile main.cc, then link its .o + greet's .a + math's .o.
+executable("app") {
+  sources = [ "main.cc" ]
+  deps = [
+    "//lib/greet:greet",
+    "//lib/math:math",
+  ]
+  configs = [ "//build/config:warnings" ]
+}

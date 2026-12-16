@@ -1,0 +1,10 @@
+# static_library: compile .o with cc/cxx, then pack into .a with alink.
+static_library("greet") {
+  sources = [
+    "greet.cc",
+    "greet.h",
+  ]
+  public = [ "greet.h" ]
+  deps = [ "//lib/math:math" ]
+  configs = [ "//build/config:warnings" ]
+}
