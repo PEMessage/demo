@@ -22,6 +22,7 @@ add_subdirectory(lib/FreeRTOS-Kernel)
 add_subdirectory(lib/LVGL)
 add_subdirectory(lib/TraceRecorder)
 add_subdirectory(lib/misc)
+add_subdirectory(lib/uIP)
 # add_subdirectory(lib/newlib)
 
 # Credit: deepseek-v3-0324

@@ -45,6 +45,7 @@ The Makefile also symlinks `compile_commands.json` to the root after a successfu
 - `CMSIS` — core headers
 - `freertos_kernel` / `freertos_config` / `freertos_hook` — FreeRTOS (heap=4, port=GCC_ARM_CM3)
 - `lvgl` / `lvgl_port` — LVGL graphics (v9.4.0)
+- `uip` / `uip_apps_webserver` / `uip_port` — uIP TCP/IP stack (v1.0) + upstream webserver app + MPS2 LAN9118 port
 
 ## QEMU runtime flags (Makefile `src/<MODULE> run` target)
 
@@ -63,11 +64,37 @@ $(QEMU) \
 
 For debug: add `-s -S` (GDB stub on port 1234, halted at startup). Connect with `gdb-multiarch -ex "target remote :1234" <ELF>`.
 
+A module can add extra QEMU flags (e.g. `-nic user,hostfwd=...`) by placing them in `src/<MODULE>/qemu.args`; the Makefile injects the file's contents into both `run` and `debug`.
+
 ## Generated / fetched code
 
 Several `lib/` subdirectories are fetched at configure time via CMake `FetchContent`:
 - `lib/FreeRTOS-Kernel/code` → FreeRTOS/FreeRTOS-Kernel.git `V11.2.0`
 - `lib/LVGL/code` → lvgl/lvgl.git `v9.4.0`
+- `lib/uIP/code` → adamdunkels/uip.git `uip-1-0`
 
 These directories are not tracked by git (see `.gitignore` and the `FetchContent` guards that skip re-fetch if they exist).
 
+
+## Static analysis (clang-tidy)
+
+Project config lives in `.clang-tidy` (repo root). It enables
+`clang-analyzer-*`, `bugprone-*`, `portability-*` and limits diagnostics to
+project code via `HeaderFilterRegex` (fetched upstream code under
+`lib/*/code` is ignored).
+
+`clang-tidy` is not on `PATH` in this environment; the binary shipped with
+clang 21 is at:
+
+```
+/nix/store/jskv39ga5njhv0hwv5yxjq56dmc5jjm8-clang-21.1.8/bin/clang-tidy
+```
+
+Workflow:
+
+1. Build a module to generate `out/<MODULE>/compile_commands.json`:
+   `make src/<MODULE>`
+2. Run clang-tidy against the compile database:
+   `clang-tidy -p out/<MODULE> src/<MODULE>/*.c lib/uIP/port/*.c`
+   (or `clang-tidy -p . <file>` because the root `compile_commands.json`
+   is a symlink to the last built module).

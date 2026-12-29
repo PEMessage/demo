@@ -101,6 +101,8 @@ $(eval PRIVATE_M := $(notdir $(1)))
 $(eval PRIVATE_OUT := $(OUT)/$(PRIVATE_M))
 $(eval PRIVATE_BIN := $(PRIVATE_OUT)/src/$(PRIVATE_M)/$(PRIVATE_M).bin)
 $(eval PRIVATE_ELF := $(PRIVATE_OUT)/src/$(PRIVATE_M)/$(PRIVATE_M))
+# Optional per-module extra QEMU flags, e.g. src/<MODULE>/qemu.args
+$(eval PRIVATE_QEMU_EXTRA := $(shell test -f $(1)/qemu.args && cat $(1)/qemu.args))
 
 $(1):
 	@echo "=================================="
@@ -127,6 +129,7 @@ run-$(1):
 		-trace *i2c* \
 		-cpu cortex-m3 \
 		-kernel $(PRIVATE_BIN) \
+		$(PRIVATE_QEMU_EXTRA) \
 		-serial stdio \
 		-monitor telnet:127.0.0.1:4445,server,nowait
 
@@ -141,6 +144,7 @@ debug-$(1):
 		-device mps2-fb \
 		-cpu cortex-m3 \
 		-kernel $(PRIVATE_BIN) \
+		$(PRIVATE_QEMU_EXTRA) \
 		-d int,cpu_reset \
 		-nographic -serial stdio \
 		-s -S
