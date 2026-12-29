@@ -46,6 +46,7 @@ The Makefile also symlinks `compile_commands.json` to the root after a successfu
 - `freertos_kernel` / `freertos_config` / `freertos_hook` — FreeRTOS (heap=4, port=GCC_ARM_CM3)
 - `lvgl` / `lvgl_port` — LVGL graphics (v9.4.0)
 - `uip` / `uip_apps_webserver` / `uip_port` — uIP TCP/IP stack (v1.0) + upstream webserver app + MPS2 LAN9118 port
+- `lwip` / `lwip_apps_http` / `lwip_port` — lwIP TCP/IP stack (v2.2.1) + upstream httpd app + MPS2 LAN9118 netif
 
 ## QEMU runtime flags (Makefile `src/<MODULE> run` target)
 
@@ -72,6 +73,7 @@ Several `lib/` subdirectories are fetched at configure time via CMake `FetchCont
 - `lib/FreeRTOS-Kernel/code` → FreeRTOS/FreeRTOS-Kernel.git `V11.2.0`
 - `lib/LVGL/code` → lvgl/lvgl.git `v9.4.0`
 - `lib/uIP/code` → adamdunkels/uip.git `uip-1-0`
+- `lib/lwIP/code` → lwip-tcpip/lwip.git `STABLE-2_2_1_RELEASE`
 
 These directories are not tracked by git (see `.gitignore` and the `FetchContent` guards that skip re-fetch if they exist).
 
